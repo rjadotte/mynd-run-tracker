@@ -1545,7 +1545,7 @@ input:-webkit-autofill {
           (race.time && race.place ? '<br>' : "") + (race.place ? escapeHtml(race.place) : "") + '</div>' : "") +
         (past && race.place ? '<div class="race-meta">' + escapeHtml(race.place) + '</div>' : "");
 
-      if (past) {
+      { // photo controls on every race card
         var photo = photoFor(race);
         if (photo) {
           var img = document.createElement("img");
