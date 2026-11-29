@@ -600,6 +600,7 @@ section > h2::before { content:""; display:inline-block; width:8px; height:8px; 
 .plan-table th { font-family: var(--font-mono); font-size: 11px; color: var(--slate); font-weight: 500; }
 .plan-table tr.current td { background: linear-gradient(145deg, #FFF0EA, #FFF8DF); }
 .plan-table td:first-child { white-space: nowrap; }
+.plan-table td:first-child .plan-wk-note { white-space: normal; max-width: 220px; margin-top: 2px; }
 .plan-block { font-family: var(--font-mono); font-size: 11px; color: var(--slate); }
 
 .grid-2 { gap: 18px; }
@@ -760,16 +761,34 @@ input:-webkit-autofill {
   </section>
 
   <section id="pacePlan">
-    <h2>5K &amp; 10K Pace Plan</h2>
+    <h2 id="planTitle">5K &amp; 10K Pace Plan</h2>
     <div class="plan-goals" id="planGoals"></div>
     <div class="zones" id="planZones"></div>
     <ul class="plan-tips" id="planTips"></ul>
     <details class="plan-details">
-      <summary>Full 8-week plan (Sep 28 &ndash; Nov 21)</summary>
+      <summary id="planSummary">Full plan</summary>
       <div class="plan-scroll">
         <table class="plan-table">
-          <thead><tr><th>Week</th><th>Tue (quality)</th><th>Thu (easy)</th><th>Fri (endurance)</th><th>Sat</th></tr></thead>
+          <thead><tr id="planTableHead"></tr></thead>
           <tbody id="planTableBody"></tbody>
+        </table>
+      </div>
+    </details>
+    <details class="plan-details" id="planSessionsWrap" hidden>
+      <summary>Session library</summary>
+      <div class="plan-scroll">
+        <table class="plan-table">
+          <thead><tr><th>Session</th><th>What to do</th><th>Time</th></tr></thead>
+          <tbody id="planSessionsBody"></tbody>
+        </table>
+      </div>
+    </details>
+    <details class="plan-details" id="planPastWrap" hidden>
+      <summary id="planPastSummary">Previous plan</summary>
+      <div class="plan-scroll">
+        <table class="plan-table">
+          <thead><tr id="planPastHead"></tr></thead>
+          <tbody id="planPastBody"></tbody>
         </table>
       </div>
     </details>
@@ -1032,7 +1051,8 @@ input:-webkit-autofill {
     { name: "Miles for Moffitt 10K + 5K", date: "2026-11-21", time: "10K 6:30 AM · 5K 8:00 AM", place: "Benchmark International Arena", url: "https://moffitt.org/give/get-involved/miles-for-moffitt" },
     { name: "Strong Over 50 Experience", date: "2026-11-15", time: "1:00 PM – 4:00 PM · World Record Attempt", place: "Armature Works, 1910 N Ola Ave", url: "https://events.strongoverfifty.com/armatureworks" },
     { name: "SKECHERS Hot Chocolate Run 10K", date: "2026-12-13", time: "8:00 AM", place: "Cotanchobee Fort Brooke Park", url: "https://www.letsdothis.com/invite/6ab734e977e534cb834c6f4a?utm_source=experience_share&utm_medium=copy_link&utm_campaign=participant_invite" },
-    { name: "Publix Gasparilla Distance Classic 8K", date: "2027-02-21", time: "9:15 AM (confirm 2027 schedule)", place: "Platt St & Bayshore Blvd", url: "https://www.rungasparilla.com/8k-course-information/" }
+    { name: "Publix Gasparilla Distance Classic 8K", date: "2027-02-21", time: "9:15 AM (confirm 2027 schedule)", place: "Platt St & Bayshore Blvd", url: "https://www.rungasparilla.com/8k-course-information/" },
+    { name: "Spartan Stadion 5K · 20 obstacles", date: "2027-05-01", time: "Open heat · 8:00 AM wave", place: "Raymond James Stadium", url: "https://www.spartan.com/en/race/detail/10994/overview" }
   ].sort(function (a, b) { return a.date.localeCompare(b.date); });
 
   var WEEK = [
@@ -1048,6 +1068,10 @@ input:-webkit-autofill {
   // ---------- 5K & 10K Pace Plan (Sep 28 – Nov 21, 2026) ----------
   var PACE_PLAN = {
     title: "5K & 10K Pace Plan",
+    range: "Sep 28 – Nov 21",
+    goalsLabel: "Goals by Nov 21",
+    columns: ["Week", "Tue (quality)", "Thu (easy)", "Fri (endurance)", "Sat"],
+    cells: function (w) { return [w.tue, w.thu, w.fri, w.sat]; },
     goals: "10K 9:15–9:30/mi (57:30–1:00:00) · 5K 8:50–9:05/mi (27:30–28:15)",
     zones: [
       { name: "Easy", pace: "11:00–11:45", feel: "Full conversation" },
@@ -1075,6 +1099,83 @@ input:-webkit-autofill {
     ]
   };
 
+
+  // ---------- Spartan Stadion 5K Plan (Nov 30, 2026 – May 1, 2027) ----------
+  var STADION_PLAN = {
+    title: "Stadion 5K Plan",
+    range: "Nov 30 – May 1",
+    goalsLabel: "Goal for May 1",
+    columns: ["Week", "Tue", "Wed / Thu", "Fri", "Sat / Sun"],
+    cells: function (w) { return [w.tue, w.wed + " · " + w.thu, w.fri, w.sat + (w.sun ? " · " + w.sun : "")]; },
+    goals: "Finish the Spartan Stadion 5K (Open, 8:00 AM) strong on the stairs with few burpee penalties · ~75–95 min effort",
+    zones: [
+      { name: "Easy", pace: "11:00–11:45", feel: "Full conversation" },
+      { name: "Road 5K / 8K", pace: "8:45–9:20", feel: "Phase 1 races & tempo" },
+      { name: "Stairs", pace: "Easy → hard repeats", feel: "Every step, use the rail" },
+      { name: "Race flats", pace: "10:30–11:00", feel: "Recover between obstacles" }
+    ],
+    tips: [
+      "Phase 1 (to Feb 21): road racing first — add grip + one easy stair session.",
+      "Phase 2 (Feb 22 – Apr 18): stairs, carries, burpees, monkey bars, spear practice.",
+      "Phase 3 (Apr 19 – May 1): cut volume ~40%, nothing heavy in the last 5 days.",
+      "Knee: add ≤5 min of stairs per week; swap goblet squats for step-ups if it flares."
+    ],
+    sessions: [
+      ["Grip A", "Dead hangs 3 × max (build to 60 s); plate pinches 3 × 30 s; wrist curls 2 × 15", "10 min"],
+      ["Grip B", "Grip A + farmer carries 4 × 40 m + towel hangs 2 × max", "15 min"],
+      ["Stairs 1", "Steady climb, talkable pace (stairwell, bleachers or StairMaster); walk down", "10–15 min"],
+      ["Stairs 2", "10 min warm-up, then hard 2–3 min climbs, walk down to recover; every step", "30–40 min"],
+      ["Strength A", "Step-ups 3 × 10/leg; walking lunges 3 × 12/leg; pull-ups 4 × 5–8; sandbag carry 4 × 30 m; plank 3 × 45 s", "45 min"],
+      ["Strength B", "Goblet squat 3 × 10 (moderate); RDL 3 × 10; box jumps 4 × 5; ball slams 3 × 12; hanging knee raises 3 × 10", "45 min"],
+      ["Monkey bars", "Playground: 3–6 crossings, swing + two hands per rung if needed", "10 min"],
+      ["Stations 1", "4 × (0.5 mi run + 1 station: 15 burpees / 40 m carry / 10 box jumps / 1 min hang)", "35–40 min"],
+      ["Stations 2", "6 rounds of Stations 1 + 2–3 min stair climb every 2nd round", "50–60 min"],
+      ["Race sim", "3 mi with 12–15 stations + 15–20 min stairs; race shoes and race breakfast", "70–90 min"],
+      ["Burpee ladder", "Daily from Week 14: start at 10, +2 each week, to 30 unbroken", "2–5 min"]
+    ],
+    weeks: [
+      { n: 1, start: "2026-11-30", block: "Phase 1 · Road + base", tue: "10K easy", wed: "Weights + Grip A", thu: "Weights", fri: "5K @ 8:45–9:15", sat: "Bootcamp", note: "Start dead hangs: 3 × 20–30 s." },
+      { n: 2, start: "2026-12-07", block: "Phase 1 · Race week", tue: "5K easy + strides", wed: "Weights (light) + Grip A", thu: "Rest", fri: "3K shakeout", sat: "Rest", sun: "🏁 Hot Chocolate 10K", note: "Race week — no stairs." },
+      { n: 3, start: "2026-12-14", block: "Phase 1 · Recovery", tue: "5K easy", wed: "Weights + Grip A", thu: "Weights", fri: "5K easy", sat: "Bootcamp" },
+      { n: 4, start: "2026-12-21", block: "Phase 1 · Road + base", tue: "10K easy", wed: "Weights + Grip A", thu: "Weights + Stairs 1 (10 min)", fri: "5K", sat: "Bootcamp", note: "Holiday week: any stairwell or stair machine works." },
+      { n: 5, start: "2026-12-28", block: "Phase 1 · Road + base", tue: "10K", wed: "Weights + Grip A", thu: "Weights + Stairs 1 (10 min)", fri: "5K", sat: "Bootcamp", note: "Hangs 3 × 30–40 s." },
+      { n: 6, start: "2027-01-04", block: "Phase 1 · Road + base", tue: "10K", wed: "Weights + Grip A", thu: "Weights + Stairs 1 (12 min)", fri: "5K tempo (mile 2 @ 8:45)", sat: "Bootcamp" },
+      { n: 7, start: "2027-01-11", block: "Phase 1 · Road + base", tue: "10K", wed: "Weights + Grip B", thu: "Weights + Stairs 1 (12 min)", fri: "5K", sat: "Bootcamp", note: "Add farmer carries." },
+      { n: 8, start: "2027-01-18", block: "Phase 1 · Road + base", tue: "8K, last 2 mi @ 8K pace", wed: "Weights + Grip B", thu: "Weights + Stairs 1 (15 min)", fri: "5K", sat: "Bootcamp", note: "Hangs 3 × 40–45 s." },
+      { n: 9, start: "2027-01-25", block: "Phase 1 · Road + base", tue: "10K", wed: "Weights + Grip B", thu: "Weights + Stairs 1 (15 min)", fri: "5K tempo", sat: "Bootcamp" },
+      { n: 10, start: "2027-02-01", block: "Phase 1 · Road + base", tue: "8K @ 8:55–9:20", wed: "Weights + Grip B", thu: "Weights + Stairs 1 (15 min)", fri: "5K", sat: "Bootcamp", note: "Gasparilla dress rehearsal." },
+      { n: 11, start: "2027-02-08", block: "Phase 1 · Road + base", tue: "10K", wed: "Weights + Grip B", thu: "Weights", fri: "5K tempo", sat: "Bootcamp", note: "Last hard week before the 8K." },
+      { n: 12, start: "2027-02-15", block: "Phase 1 · Race week", tue: "5K easy + strides", wed: "Weights (light) + Grip A", thu: "Rest", fri: "3K shakeout", sat: "Rest", sun: "🏁 Gasparilla 8K", note: "Race week — no stairs. Phase 1 goal: 60 s hang, 15 min continuous stairs." },
+      { n: 13, start: "2027-02-22", block: "Phase 2 · Recovery", tue: "5K easy", wed: "Strength A (light)", thu: "Weights", fri: "5K easy", sat: "Bootcamp", note: "Recover from Gasparilla." },
+      { n: 14, start: "2027-03-01", block: "Phase 2 · Stadion block", tue: "Stairs 2: 6 × 2 min", wed: "Strength A + Grip B", thu: "Weights", fri: "Stations 1", sat: "Bootcamp", note: "Start the daily burpee ladder (10/day)." },
+      { n: 15, start: "2027-03-08", block: "Phase 2 · Stadion block", tue: "10K easy", wed: "Strength B", thu: "Monkey bars", fri: "Stations 1", sat: "Bootcamp", note: "Spear throw practice if you can." },
+      { n: 16, start: "2027-03-15", block: "Phase 2 · Stadion block", tue: "Stairs 2: 8 × 2 min", wed: "Strength A + Grip B", thu: "Weights", fri: "Stations 2", sat: "Bootcamp" },
+      { n: 17, start: "2027-03-22", block: "Phase 2 · Lighter week", tue: "5K easy", wed: "Strength B (light)", thu: "Rest", fri: "5K easy", sat: "Bootcamp" },
+      { n: 18, start: "2027-03-29", block: "Phase 2 · Stadion block", tue: "Stairs 2: 8 × 3 min", wed: "Strength A", thu: "Monkey bars", fri: "Stations 2", sat: "Bootcamp", note: "Carry a sandbag on the stairs for 2 rounds." },
+      { n: 19, start: "2027-04-05", block: "Phase 2 · Stadion block", tue: "10K", wed: "Strength B + Grip B", thu: "Weights", fri: "Stations 2", sat: "Bootcamp", note: "Burpees: 30 unbroken." },
+      { n: 20, start: "2027-04-12", block: "Phase 2 · Peak week", tue: "Stairs 2: 10 × 2 min", wed: "Strength A", thu: "Weights (light)", fri: "Race simulation", sat: "Bootcamp (easy)", note: "Wear race shoes. Goal: 30 burpees, 20+ min stairs, cross the monkey bars." },
+      { n: 21, start: "2027-04-19", block: "Phase 3 · Taper", tue: "Stairs 2: 5 × 2 min", wed: "Strength A (half sets) + light hangs", thu: "Rest", fri: "Stations 1 (half)", sat: "Bootcamp (easy)", note: "Sleep and hydration first." },
+      { n: 22, start: "2027-04-26", block: "Phase 3 · Race week", tue: "3 mi easy + 4 strides", wed: "15 min mobility", thu: "Rest", fri: "2 mi shakeout + 10 burpees", sat: "🏁 Spartan Stadion 5K", note: "8:00 AM Open wave. Eat 2–3 h before; pack water, electrolytes, knee sleeve. Stairs: start slower than feels right; flats @ 10:30–11:00; push the last third." }
+    ]
+  };
+
+  var PLANS = [PACE_PLAN, STADION_PLAN];
+
+  function isoDate(d) {
+    return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+  }
+  function planEnd(plan) {
+    var last = plan.weeks[plan.weeks.length - 1];
+    var e = new Date(last.start + "T00:00:00"); e.setDate(e.getDate() + 6);
+    return isoDate(e);
+  }
+  // Active plan = first plan that hasn't ended yet (falls back to the last one)
+  function activePlan(today) {
+    var iso = isoDate(today || new Date());
+    for (var i = 0; i < PLANS.length; i++) if (iso <= planEnd(PLANS[i])) return PLANS[i];
+    return PLANS[PLANS.length - 1];
+  }
+
   function planDays(w) {
     return [
       { name: "Mon", activity: "Rest / mobility" },
@@ -1083,18 +1184,19 @@ input:-webkit-autofill {
       { name: "Thu", activity: w.thu + " + stretch" },
       { name: "Fri", activity: w.fri },
       { name: "Sat", activity: w.sat, race: /🏁/.test(w.sat) },
-      { name: "Sun", activity: "Rest" }
+      { name: "Sun", activity: w.sun || "Rest", race: /🏁/.test(w.sun || "") }
     ];
   }
 
   function currentPlanWeek(today) {
     var t = today || new Date();
-    var iso = t.getFullYear() + "-" + String(t.getMonth() + 1).padStart(2, "0") + "-" + String(t.getDate()).padStart(2, "0");
-    for (var i = PACE_PLAN.weeks.length - 1; i >= 0; i--) {
-      var w = PACE_PLAN.weeks[i];
-      var end = new Date(w.start + "T00:00:00"); end.setDate(end.getDate() + 6);
-      var endIso = end.getFullYear() + "-" + String(end.getMonth() + 1).padStart(2, "0") + "-" + String(end.getDate()).padStart(2, "0");
-      if (iso >= w.start && iso <= endIso) return w;
+    var iso = isoDate(t);
+    for (var p = 0; p < PLANS.length; p++) {
+      for (var i = PLANS[p].weeks.length - 1; i >= 0; i--) {
+        var w = PLANS[p].weeks[i];
+        var end = new Date(w.start + "T00:00:00"); end.setDate(end.getDate() + 6);
+        if (iso >= w.start && iso <= isoDate(end)) { w.plan = PLANS[p]; return w; }
+      }
     }
     return null;
   }
@@ -1592,9 +1694,14 @@ input:-webkit-autofill {
     var head = document.getElementById("planWeekHead");
     if (head) {
       head.innerHTML = pw
-        ? '<span class="plan-pill">Week ' + pw.n + ' of 8</span> ' + weekRange(pw) + ' &middot; ' + escapeHtml(pw.block) +
+        ? '<span class="plan-pill">' + escapeHtml(pw.plan.title) + ' · Week ' + pw.n + ' of ' + pw.plan.weeks.length + '</span> ' + weekRange(pw) + ' &middot; ' + escapeHtml(pw.block) +
           (pw.note ? '<div class="plan-note">' + escapeHtml(pw.note) + '</div>' : '')
-        : '<span class="plan-pill">Default week</span> Pace plan not active this week';
+        : '<span class="plan-pill">Default week</span> ' + (function () {
+            var ap = activePlan();
+            return isoDate(new Date()) < ap.weeks[0].start
+              ? escapeHtml(ap.title) + ' starts ' + weekRange(ap.weeks[0]).split('–')[0]
+              : 'No plan active this week';
+          })();
     }
     days.forEach(function (day, i) {
       var div = document.createElement("div");
@@ -1605,21 +1712,50 @@ input:-webkit-autofill {
     renderPlan(pw);
   }
 
+  function planRows(plan, pw) {
+    return plan.weeks.map(function (w) {
+      var cells = plan.cells(w).map(function (c) { return '<td>' + escapeHtml(c) + '</td>'; }).join("");
+      return '<tr' + (pw && pw === w ? ' class="current"' : '') + '><td><strong>' + w.n + '</strong> &middot; ' + weekRange(w) +
+        '<div class="plan-block">' + escapeHtml(w.block) + '</div>' +
+        (w.note ? '<div class="plan-block plan-wk-note">' + escapeHtml(w.note) + '</div>' : '') + '</td>' + cells + '</tr>';
+    }).join("");
+  }
+  function planHead(plan) {
+    return plan.columns.map(function (c) { return '<th>' + escapeHtml(c) + '</th>'; }).join("");
+  }
+
   function renderPlan(pw) {
     var z = document.getElementById("planZones");
     if (!z) return;
-    z.innerHTML = PACE_PLAN.zones.map(function (zn) {
-      return '<div class="zone"><div class="zone-name">' + zn.name + '</div><div class="zone-pace">' + escapeHtml(zn.pace) +
+    var plan = activePlan();
+    document.getElementById("planTitle").textContent = plan.title;
+    z.innerHTML = plan.zones.map(function (zn) {
+      return '<div class="zone"><div class="zone-name">' + escapeHtml(zn.name) + '</div><div class="zone-pace">' + escapeHtml(zn.pace) +
         '</div><div class="zone-feel">' + escapeHtml(zn.feel) + '</div></div>';
     }).join("");
-    document.getElementById("planGoals").textContent = "Goals by Nov 21: " + PACE_PLAN.goals;
-    document.getElementById("planTips").innerHTML = PACE_PLAN.tips.map(function (t) { return '<li>' + escapeHtml(t) + '</li>'; }).join("");
-    var rows = PACE_PLAN.weeks.map(function (w) {
-      return '<tr' + (pw && pw.n === w.n ? ' class="current"' : '') + '><td><strong>' + w.n + '</strong> &middot; ' + weekRange(w) +
-        '<div class="plan-block">' + escapeHtml(w.block) + '</div></td><td>' + escapeHtml(w.tue) + '</td><td>' + escapeHtml(w.thu) +
-        '</td><td>' + escapeHtml(w.fri) + '</td><td>' + escapeHtml(w.sat) + '</td></tr>';
-    }).join("");
-    document.getElementById("planTableBody").innerHTML = rows;
+    document.getElementById("planGoals").textContent = plan.goalsLabel + ": " + plan.goals;
+    document.getElementById("planTips").innerHTML = plan.tips.map(function (t) { return '<li>' + escapeHtml(t) + '</li>'; }).join("");
+    document.getElementById("planSummary").textContent = "Full " + plan.weeks.length + "-week plan (" + plan.range + ")";
+    document.getElementById("planTableHead").innerHTML = planHead(plan);
+    document.getElementById("planTableBody").innerHTML = planRows(plan, pw);
+
+    var sw = document.getElementById("planSessionsWrap");
+    if (plan.sessions) {
+      sw.hidden = false;
+      document.getElementById("planSessionsBody").innerHTML = plan.sessions.map(function (r) {
+        return '<tr><td><strong>' + escapeHtml(r[0]) + '</strong></td><td>' + escapeHtml(r[1]) + '</td><td>' + escapeHtml(r[2]) + '</td></tr>';
+      }).join("");
+    } else { sw.hidden = true; }
+
+    var idx = PLANS.indexOf(plan);
+    var pastWrap = document.getElementById("planPastWrap");
+    if (idx > 0) {
+      var past = PLANS[idx - 1];
+      pastWrap.hidden = false;
+      document.getElementById("planPastSummary").textContent = "Previous plan: " + past.title + " (" + past.range + ")";
+      document.getElementById("planPastHead").innerHTML = planHead(past);
+      document.getElementById("planPastBody").innerHTML = planRows(past, null);
+    } else { pastWrap.hidden = true; }
   }
 
   // ---------- Runs ----------
